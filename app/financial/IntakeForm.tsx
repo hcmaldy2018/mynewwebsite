@@ -45,7 +45,7 @@ export function IntakeForm() {
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const t: Record<string, string> = {};
-    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "ad"].forEach(
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "ad", "ref"].forEach(
       (k) => {
         const v = p.get(k);
         if (v) t[k] = v.slice(0, 100);

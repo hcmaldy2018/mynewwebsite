@@ -53,6 +53,8 @@ export async function POST(req: Request) {
 
     const leadId = makeLeadId();
     const source = t.utm_source || t.src || (t.referrer ? "referral" : "direct");
+    // Who made the content / shared the link (e.g. ?ref=maria). Letters, numbers, - and _ only.
+    const ref = (t.ref || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
     const campaign = t.utm_campaign || "";
     const when = new Date().toLocaleString("en-US", {
       timeZone: "America/New_York",
@@ -60,7 +62,7 @@ export async function POST(req: Request) {
       timeStyle: "short",
     });
 
-    const subject = `[${leadId}] ${name} — ${source}${campaign ? " / " + campaign : ""}`;
+    const subject = `[${leadId}]${ref ? ` [${ref}]` : ""} ${name} — ${source}${campaign ? " / " + campaign : ""}`;
 
     const row = (label: string, value: string) =>
       value
@@ -70,7 +72,8 @@ export async function POST(req: Request) {
     const html = `
       <div style="font-family:Arial,sans-serif;font-size:14px;color:#111;">
         <h2 style="margin:0 0 4px;">New financial lead</h2>
-        <p style="margin:0 0 16px;color:#666;">Lead ID: <strong>${esc(leadId)}</strong> · ${esc(when)} ET</p>
+        <p style="margin:0 0 8px;color:#666;">Lead ID: <strong>${esc(leadId)}</strong> · ${esc(when)} ET</p>
+        ${ref ? `<p style="margin:0 0 16px;font-size:15px;">Content by: <strong>${esc(ref)}</strong></p>` : `<p style="margin:0 0 16px;color:#999;">Content by: (no ref tag, direct or untagged link)</p>`}
 
         <table style="border-collapse:collapse;margin-bottom:20px;">
           ${row("Name", name)}
